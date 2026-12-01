@@ -27,7 +27,7 @@ export function DashboardPage() {
   const isManagement = role === "SUPERVISOR";
 
   return (
-    <div className="mx-auto w-full max-w-[1280px]">
+    <div className="mx-auto w-full max-w-[1280px] overflow-y-auto">
       <DashboardHeader
         title={
           isEmployee

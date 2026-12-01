@@ -78,7 +78,7 @@ export async function ensureSupervisorUserEmployees(actorId: string): Promise<vo
             email: user.email,
             role: "Supervisor",
             department: "Management",
-            weeklyHours: 40,
+            weeklyHours: 45,
             workingDays: [1, 2, 3, 4, 5],
             startDate: todayDateOnly(),
             status: "ACTIVE",

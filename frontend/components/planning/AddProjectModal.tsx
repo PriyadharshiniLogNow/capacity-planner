@@ -4,7 +4,7 @@ import {
   type PlanningDay,
 } from "@/lib/planning/calculations";
 import type { ProjectResponse } from "@/types/project.types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 
 type AddProjectModalProps = {
   open: boolean;
@@ -41,6 +41,53 @@ function projectSearchText(project: ProjectResponse): string {
 
 function projectLabel(project: ProjectResponse): string {
   return `${project.projectCode} · ${project.name}`;
+}
+
+function PlannedHourField({
+  value,
+  label,
+  disabled,
+  title,
+  onChange,
+}: {
+  value: number;
+  label: string;
+  disabled?: boolean;
+  title?: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+}) {
+  const [display, setDisplay] = useState(() => String(value));
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusedRef.current) {
+      setDisplay(String(value));
+    }
+  }, [value]);
+
+  return (
+    <input
+      type="number"
+      min={0}
+      step={0.5}
+      disabled={disabled}
+      title={title}
+      value={display}
+      aria-label={label}
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        setDisplay(String(value));
+      }}
+      onChange={(event) => {
+        setDisplay(event.target.value);
+        onChange(event);
+      }}
+      className="w-full rounded border border-border bg-surface px-2 py-1.5 text-sm focus-visible:border-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:bg-background disabled:text-muted"
+    />
+  );
 }
 
 export function AddProjectModal({
@@ -108,11 +155,22 @@ export function AddProjectModal({
     onClose();
   }
 
+  function defaultPlannedHoursForWeek(): ReturnType<typeof emptyDailyHours> {
+    const next = emptyDailyHours();
+    for (const day of days) {
+      if (!day.blockedReason && day.availableHours > 0) {
+        next[day.weekday] = day.dailyTarget;
+      }
+    }
+    return next;
+  }
+
   function selectProject(project: ProjectResponse) {
     setProjectId(project.id);
     setSearch(projectLabel(project));
     setListOpen(false);
     setError(null);
+    setHours(defaultPlannedHoursForWeek());
   }
 
   return (
@@ -263,13 +321,10 @@ export function AddProjectModal({
                   <span className="mb-1 block font-medium text-muted">
                     {day.label} {day.shortDate}
                   </span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={0.5}
-                    disabled={blocked}
+                  <PlannedHourField
                     value={hours[day.weekday] ?? 0}
-                    aria-label={`Planned hours for ${day.label}`}
+                    label={`Planned hours for ${day.label}`}
+                    disabled={blocked}
                     title={day.blockedReason ?? undefined}
                     onChange={(event) => {
                       const parsed = parseHoursInput(event.target.value);
@@ -280,7 +335,6 @@ export function AddProjectModal({
                       setError(null);
                       setHours((current) => ({ ...current, [day.weekday]: parsed }));
                     }}
-                    className="w-full rounded border border-border px-2 py-1.5 text-sm disabled:bg-background disabled:text-muted"
                   />
                 </label>
               );

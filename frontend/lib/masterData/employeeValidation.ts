@@ -29,7 +29,7 @@ export function emptyEmployeeForm(): EmployeeFormValues {
     role: "",
     department: "",
     supervisorId: "",
-    weeklyHours: "40",
+    weeklyHours: "45",
     workingDaysPreset: "mon-fri",
     startDate: "",
     endDate: "",

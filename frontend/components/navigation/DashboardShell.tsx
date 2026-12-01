@@ -34,9 +34,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const items = getNavItems(user.role);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="flex min-h-screen">
-        <aside className="hidden w-56 shrink-0 bg-sidebar text-sidebar-text lg:flex lg:flex-col">
+    <div className="h-screen overflow-hidden bg-background">
+      <div className="flex h-full">
+        <aside className="hidden h-full w-56 shrink-0 bg-sidebar text-sidebar-text lg:flex lg:flex-col">
           <div className="px-5 pb-4 pt-6">
             <div className="flex items-start gap-1.5">
               <img
@@ -87,8 +87,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <header className="flex shrink-0 items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden">
             <div className="flex items-start gap-1.5">
               <img
                 src="/lognow-logo.png?v=2"
@@ -116,7 +116,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </header>
 
           {mobileOpen ? (
-            <div className="bg-sidebar px-3 py-3 lg:hidden">
+            <div className="shrink-0 bg-sidebar px-3 py-3 lg:hidden">
               <nav className="flex flex-col gap-0.5">
                 {items.map((item) => {
                   const active =
@@ -148,7 +148,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             </div>
           ) : null}
 
-          <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-4 sm:px-5 lg:px-6">
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5 lg:px-6">
             {children}
           </main>
         </div>
